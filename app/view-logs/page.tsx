@@ -2,27 +2,27 @@
 
 import { Button } from '@/components/ui/button'
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card"
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table"
 import { useDroneStore } from '@/lib/store'
 import { useEffect } from 'react'
 
 export default function ViewLogsPage() {
   
-  // 1. ดึง State และ Actions ทั้งหมดจาก Store
+  //ดึง State และ Actions ทั้งหมดจาก Store
   const { 
     droneConfig, 
     fetchConfig, 
@@ -35,21 +35,20 @@ export default function ViewLogsPage() {
     logCount
   } = useDroneStore()
 
-  // 2. useEffect ที่ซับซ้อน (จัดการดึงข้อมูล)
   useEffect(() => {
-    // 2a. ถ้ายังไม่มี config ให้ดึง config ก่อน
+
     if (!droneConfig) {
       fetchConfig()
     }
     
-    // 2b. ถ้ามี config แล้ว ให้ดึง logs
+ 
     if (droneConfig) {
       fetchLogs()
     }
-    // (เราจะรัน Effect นี้ใหม่ *ทุกครั้งที่* currentPage เปลี่ยน)
+    //เราจะรัน Effect นี้ใหม่ *ทุกครั้งที่* currentPage เปลี่ยน
   }, [droneConfig, fetchConfig, currentPage, fetchLogs])
 
-  // 3. (Pagination) สร้างฟังก์ชันเปลี่ยนหน้า
+
   const handleNext = () => {
     setPage(currentPage + 1)
   }
@@ -57,23 +56,23 @@ export default function ViewLogsPage() {
     setPage(currentPage - 1)
   }
   
-  // 4. (Formatting) ฟังก์ชันจัดรูปแบบวันที่
+
   const formatDateTime = (isoString: string) => {
-    // 'sv-SE' (Swedish) ให้ format YYYY-MM-DD HH:MM:SS ที่อ่านง่าย
+
     return new Date(isoString).toLocaleString('sv-SE')
   }
 
-  // 5. Render UI
+  //Render UI
   let content;
   if (isLogsLoading && logs.length === 0) {
-    // (เช็ค logs.length === 0 เพื่อไม่ให้กระพริบตอนเปลี่ยนหน้า)
+    // เช็ค logs.length === 0 เพื่อไม่ให้กระพริบตอนเปลี่ยนหน้า
     content = <p className="text-center">Loading logs...</p>
   } else if (logsError) {
     content = <p className="text-center text-red-500">Error: {logsError}</p>
   } else if (logs.length === 0) {
     content = <p className="text-center text-gray-500">No logs found.</p>
   } else {
-    // (แสดงตาราง)
+
     content = (
       <Table>
         <TableHeader>
@@ -125,7 +124,7 @@ export default function ViewLogsPage() {
           </span>
           <Button 
             onClick={handleNext}
-            // (สำคัญ) ปิดปุ่ม Next ถ้า API คืนค่าน้อยกว่า 12 (แปลว่าหน้าสุดท้าย)
+            // ปิดปุ่ม Next ถ้า API คืนค่าน้อยกว่า 12 
             disabled={logCount < 12 || isLogsLoading}
             variant="outline"
           >
