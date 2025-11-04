@@ -4,24 +4,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner"; // 1. Import toast จาก sonner
+import { toast } from "sonner";
 import * as z from "zod";
 
-// 2. Import Store และ Components ทั้งหมด
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-    Form, // 3. (แก้ไข) เพิ่ม 'Form' ที่ลืม import
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useDroneStore } from "@/lib/store";
 
-// กฎการตรวจสอบ Form
+// การตรวจสอบ Form
 const FormSchema = z.object({
   celsius: z.coerce.number().min(1, {
     // ใช้ coerce เพื่อแปลง string ว่าง
@@ -38,24 +37,23 @@ export default function LogFormPage() {
     isLoading: isConfigLoading,
   } = useDroneStore();
 
-  // ดึง Config ถ้ายังไม่มี (กรณี User เปิดหน้านี้ก่อน)
+  // ดึง Config ถ้ายังไม่มี กรณี User เปิดหน้านี้ก่อน
   useEffect(() => {
     if (!droneConfig) {
       fetchConfig();
     }
   }, [droneConfig, fetchConfig]);
 
-  // 4. (แก้ไข) ลบ <z.infer<typeof FormSchema>> ออก
   const form = useForm({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      celsius: "", // 5. (แก้ไข) ใช้ '' (สตริงว่าง) แทน undefined
+      celsius: "", // ใช้ '' (สตริงว่าง) แทน undefined
     },
   });
 
   // ฟังก์ชันที่จะรันเมื่อกด Submit
   async function onSubmit(data: z.infer<typeof FormSchema>) {
-    // (หมายเหตุ: data ในนี้จะเป็น { celsius: number } เพราะ Zod แปลงให้แล้ว)
+    //data ในนี้จะเป็น { celsius: number } เพราะ Zod แปลงให้แล้ว
     setIsSubmitting(true);
 
     const payload = {
@@ -69,13 +67,12 @@ export default function LogFormPage() {
       const API_URL = process.env.NEXT_PUBLIC_API_URL;
       await axios.post(`${API_URL}/logs`, payload);
 
-      // 6. (แก้ไข) ใช้ toast.success
       toast.success("Success! 🚀", {
         description: `Log for ${payload.drone_name} has been created.`,
       });
       form.reset(); // ล้างค่าใน Form
     } catch (err) {
-      // 7. (แก้ไข) ใช้ toast.error
+      //ใช้ toast.error
       toast.error("Error! ❌", {
         description: "Failed to create log. Please try again.",
       });
@@ -84,7 +81,7 @@ export default function LogFormPage() {
     }
   }
 
-  // (ถ้า Config ยังโหลดไม่เสร็จ ให้รอ)
+  //ถ้า Config ยังโหลดไม่เสร็จ ให้รอ
   if (isConfigLoading || !droneConfig) {
     return (
       <main className="flex min-h-screen items-center justify-center">
@@ -95,13 +92,26 @@ export default function LogFormPage() {
 
   // แสดงผล UI
   return (
-    <main className="flex min-h-screen items-center justify-center p-8 bg-gray-100 dark:bg-gray-900">
+    <main className="flex min-h-screen items-start justify-center p-28 bg-gray-100 dark:bg-gray-900">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Log Temperature</CardTitle>
         </CardHeader>
         <CardContent>
-          {/* 8. (แก้ไข) ใช้ Component 'Form' ที่ import มา */}
+        <div className="mb-6 space-y-3 rounded-md border p-4 bg-muted/50 dark:bg-muted/20">
+            <div className="flex justify-between">
+              <span className="text-sm text-muted-foreground">Drone ID:</span>
+              <span className="font-medium">{droneConfig.drone_id}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-muted-foreground">Drone Name:</span>
+              <span className="font-medium">{droneConfig.drone_name}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-muted-foreground">Country:</span>
+              <span className="font-medium">{droneConfig.country}</span>
+            </div>
+          </div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
@@ -111,15 +121,11 @@ export default function LogFormPage() {
                   <FormItem>
                     <FormLabel>Temperature in Celsius (°C)</FormLabel>
                     <FormControl>
-                      {/* Input type="number" จะกันไม่ให้พิมพ์ตัวอักษร
-                        แต่ field.value (จาก defaultValues) ยังเป็น string ('')
-                        ซึ่ง z.coerce.number() จัดการให้ได้ครับ
-                      */}
                       <Input
                         type="number"
                         placeholder="e.g. 35"
-                        {...field} // 1. ส่ง props (onChange, onBlur, ref) เข้าไป
-                        value={String(field.value || "")} // 2. (แก้ไข) ส่ง value ที่แปลงเป็น string แล้ว
+                        {...field} //ส่ง props (onChange, onBlur, ref) เข้าไป
+                        value={String(field.value || "")} //ส่ง value ที่แปลงเป็น string แล้ว
                       />
                     </FormControl>
                     <FormMessage />
@@ -127,7 +133,7 @@ export default function LogFormPage() {
                 )}
               />
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" className="w-full hover:text-black hover:bg-white hover:border-2" disabled={isSubmitting}>
                 {isSubmitting ? "Submitting..." : "Submit Data"}
               </Button>
             </form>

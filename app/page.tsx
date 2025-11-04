@@ -1,80 +1,127 @@
-'use client' // บอก Next.js ว่าหน้านี้ทำงานฝั่ง Client
+"use client";
 
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
-} from "@/components/ui/card"; // 2. ดึง Card UI
-import { useDroneStore } from '@/lib/store'; // 1. ดึง store ที่เราสร้างไว้
-import { useEffect } from 'react';
+  CardTitle
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useDroneStore } from "@/lib/store"; //ดึง store ที่เราสร้างไว้
+import { useEffect } from "react";
+interface DroneData {
+  drone_id: number;
+  drone_name: string;
+  country: string;
+  light: string | boolean;
+}
 
 export default function ConfigPage() {
-  
-  // 3. ดึง state และ action จาก store
-  const { droneConfig, isLoading, error, fetchConfig } = useDroneStore()
+  //ดึง state และ action จาก store
+  const { droneConfig, isLoading, error, fetchConfig } = useDroneStore();
 
-  // 4. สั่งให้ fetchConfig() ทำงาน 1 ครั้งเมื่อเปิดหน้านี้
+  //สั่งให้ fetchConfig() ทำงาน 1 ครั้งเมื่อเปิดหน้านี้
   useEffect(() => {
     // เราจะดึงข้อมูลเฉพาะเมื่อยังไม่มีข้อมูล (droneConfig เป็น null)
     // เพื่อให้ Page #2, #3 ไม่ต้องโหลดซ้ำ
     if (!droneConfig && isLoading) {
-      fetchConfig()
+      fetchConfig();
     }
-  }, [droneConfig, isLoading, fetchConfig])
+  }, [droneConfig, isLoading, fetchConfig]);
 
-  // 5. สร้าง UI (ส่วนแสดงผล)
+  const data: DroneData[] = Array.isArray(droneConfig)
+    ? droneConfig
+    : droneConfig
+    ? [droneConfig as DroneData]
+    : [];
 
-  // (กรณี 1: กำลังโหลด)
+  //สร้าง UI (ส่วนแสดงผล)
+
+  //กรณี 1: กำลังโหลด
   if (isLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <div className="text-xl">Loading Config...</div>
       </main>
-    )
+    );
   }
 
-  // (กรณี 2: โหลดพัง)
+  //กรณี 2: โหลดพัง
   if (error) {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <div className="text-red-500">Error: {error}</div>
       </main>
-    )
+    );
   }
 
-  // (กรณี 3: โหลดสำเร็จ)
+  //กรณี 3: โหลดสำเร็จ
   return (
-    <main className="flex min-h-screen items-center justify-center p-8 bg-gray-100 dark:bg-gray-900">
+    <main className="flex min-h-screen  justify-center p-8 bg-gray-100 dark:bg-gray-900">
       {droneConfig && (
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader>
-            <CardTitle className="text-2xl">{droneConfig.drone_name}</CardTitle>
+            <div className="flex align-items items-center space-x-8 text-2xl">
+              <div>Drone Name :</div>
+              <CardTitle className="font-semibold ">{droneConfig.drone_name}</CardTitle>
+            </div>
             <CardDescription>Drone Configuration Details</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            
-            {/* แสดงผลข้อมูลตามโจทย์ */}
-            <InfoRow label="Drone ID" value={droneConfig.drone_id} />
-            <InfoRow label="Country" value={droneConfig.country} />
-            <InfoRow label="Light" value={droneConfig.light} />
 
-          </CardContent>
+          <div className="px-6">
+            {data && data.length > 0 ? (
+              <Table className="min-w-full">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[100px]">ID</TableHead>
+                    <TableHead>Drone Name</TableHead>
+                    <TableHead>Country</TableHead>
+                    <TableHead>Light Status</TableHead>
+                    {/* เพิ่ม TableHead อื่นๆ */}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.map((drone) => (
+                    <TableRow key={drone.drone_id}>
+                      <TableCell className="font-medium">
+                        {drone.drone_id}
+                      </TableCell>
+                      <TableCell>{drone.drone_name}</TableCell>
+                      <TableCell>{drone.country}</TableCell>
+                      <TableCell className="capitalize">
+                        {String(drone.light)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              // กรณีไม่มีข้อมูล
+              <div className="text-center py-10 text-gray-500">
+                ไม่พบข้อมูลการตั้งค่าโดรน
+              </div>
+            )}
+          </div>
         </Card>
       )}
     </main>
-  )
+  );
 }
 
-// (Component ช่วยสำหรับจัดแถวข้อมูลให้สวยๆ)
-
-function InfoRow({ label, value }: { label: string, value: any }) {
+function InfoRow({ label, value }: { label: string; value: any }) {
   return (
     <div className="flex justify-between items-center border-b pb-2">
       <span className="text-sm font-medium text-gray-500">{label}</span>
-      {/* (แก้ไข) เพิ่ม .toString() เพื่อให้แสดงผลได้ทั้งตัวเลขและตัวหนังสือ */}
-      <span className="text-lg font-semibold capitalize">{value.toString()}</span>
+      <span className="text-lg font-semibold capitalize">
+        {value.toString()}
+      </span>
     </div>
-  )
+  );
 }

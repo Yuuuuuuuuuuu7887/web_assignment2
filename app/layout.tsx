@@ -1,44 +1,41 @@
+import ResponsiveFixedNavbar from '@/components/ui/Navbar'; // ปรับ path ตามโครงสร้างโปรเจกต์ของคุณ
 import { Toaster } from "@/components/ui/sonner";
-import { Inter } from "next/font/google";
-import Link from "next/link";
+import type { Metadata } from 'next';
+import { Inter, Kanit } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ subsets: ["latin"] });
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const kanit = Kanit({ 
+  subsets: ['latin', 'thai'],
+  weight: ['300', '400', '600', '700'], // เลือกน้ำหนักฟอนต์ที่คุณใช้
+  variable: '--font-kanit', // ตั้งชื่อตัวแปร CSS
+});
+
+export const metadata: Metadata = {
+  title: 'My App with Fixed Navbar',
+  description: 'Application using Next.js and Tailwind CSS',
+};
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="th" className={`${kanit.className}`}>
+  <body>
         
-        {/* Navigation Bar */}
-        <nav className="p-4 bg-white border-b shadow-sm dark:bg-gray-900">
-          <div className="container mx-auto flex justify-center space-x-6">
-            
-            {/* Link 1 (จากโค้ดคุณ) */}
-            <Link href="/" className="font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300">
-              Page #1: View Config
-            </Link>
-            
-            {/* Link 2 (จากโค้ดคุณ) */}
-            <Link href="/page2" className="font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300">
-              Page #2: Log Form
-            </Link>
-            
-            {/* --- (เพิ่ม Link นี้) --- */}
-            <Link href="/view-logs" className="font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300">
-              Page #3: View Logs
-            </Link>
-            {/* ------------------------- */}
 
-          </div>
-        </nav>
+        <ResponsiveFixedNavbar />
 
-        {/* เนื้อหาหน้าเว็บ */}
-        {children}
+
+        <main className="pt-16"> 
+          {children}
+        </main>
+
+        <Toaster richColors position="top-center" />
         
-        {/* Pop-up (จากโค้ดคุณ) */}
-        <Toaster />
       </body>
     </html>
-  )
+  );
 }
