@@ -65,7 +65,7 @@ export default function ConfigPage() {
   //กรณี 3: โหลดสำเร็จ
   return (
     <main className="flex min-h-screen  justify-center p-8 bg-gray-100 dark:bg-gray-900">
-      {droneConfig && (
+      
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader>
             <div className="flex align-items items-center space-x-8 text-2xl">
@@ -110,7 +110,7 @@ export default function ConfigPage() {
             )}
           </div>
         </Card>
-      )}
+      
     </main>
   );
 }
