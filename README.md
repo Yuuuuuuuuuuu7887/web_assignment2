@@ -35,8 +35,7 @@
     // URL ของ Backend API (Assignment 1) ที่เราจะเรียกใช้
     //หากต้องการทดสอบกับ Server จริง
     NEXT_PUBLIC_API_URL=https://assignment1-xi-gold.vercel.app/
-    
-   // หากต้องการทดสอบกับ Assignment 1 ที่รันแบบ Localhost
+    // หากต้องการทดสอบกับ Assignment 1 ที่รันแบบ Localhost
      NEXT_PUBLIC_API_URL="http://localhost:8080"
     
      NEXT_PUBLIC_DRONE_ID=66010675
