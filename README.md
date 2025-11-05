@@ -38,8 +38,8 @@
     
    // หากต้องการทดสอบกับ Assignment 1 ที่รันแบบ Localhost
      NEXT_PUBLIC_API_URL="http://localhost:8080"
-    ```
-     NEXT_PUBLIC_DRONE_ID=66010675
+    
+     NEXT_PUBLIC_DRONE_ID=66010675```
     
 
 4.  รันโปรเจกต์ Frontend
