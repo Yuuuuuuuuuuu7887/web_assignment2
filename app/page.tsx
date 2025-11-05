@@ -1,127 +1,109 @@
-"use client";
+"use client"
 
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle
-} from "@/components/ui/card";
+} from "@/components/ui/card"
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useDroneStore } from "@/lib/store"; //ดึง store ที่เราสร้างไว้
-import { useEffect } from "react";
+  TableRow
+} from "@/components/ui/table"
+import { useDroneStore } from "@/lib/store"
+import { useEffect } from "react"
+
 interface DroneData {
-  drone_id: number;
-  drone_name: string;
-  country: string;
-  light: string | boolean;
+  drone_id: number
+  drone_name: string
+  country: string
+  light: string | boolean
+  battery?: string
+  altitude?: string
+  speed?: string
+  status?: string
 }
 
 export default function ConfigPage() {
-  //ดึง state และ action จาก store
-  const { droneConfig, isLoading, error, fetchConfig } = useDroneStore();
+  const { droneConfig, isLoading, error, fetchConfig } = useDroneStore()
 
-  //สั่งให้ fetchConfig() ทำงาน 1 ครั้งเมื่อเปิดหน้านี้
   useEffect(() => {
-    // เราจะดึงข้อมูลเฉพาะเมื่อยังไม่มีข้อมูล (droneConfig เป็น null)
-    // เพื่อให้ Page #2, #3 ไม่ต้องโหลดซ้ำ
     if (!droneConfig && isLoading) {
-      fetchConfig();
+      fetchConfig()
     }
-  }, [droneConfig, isLoading, fetchConfig]);
+  }, [droneConfig, isLoading, fetchConfig])
 
-  const data: DroneData[] = Array.isArray(droneConfig)
-    ? droneConfig
-    : droneConfig
-    ? [droneConfig as DroneData]
-    : [];
-
-  //สร้าง UI (ส่วนแสดงผล)
-
-  //กรณี 1: กำลังโหลด
+  // กำลังโหลด
   if (isLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <div className="text-xl">Loading Config...</div>
       </main>
-    );
+    )
   }
 
-  //กรณี 2: โหลดพัง
+  // โหลดพัง
   if (error) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <div className="text-red-500">Error: {error}</div>
+        <div className="text-red-500 text-lg">Error: {error}</div>
       </main>
-    );
+    )
   }
 
-  //กรณี 3: โหลดสำเร็จ
-  return (
-    <main className="flex min-h-screen  justify-center p-8 bg-gray-100 dark:bg-gray-900">
-      
-        <Card className="w-full max-w-md shadow-lg">
-          <CardHeader>
-            <div className="flex align-items items-center space-x-8 text-2xl">
-              <div>Drone Name :</div>
-              <CardTitle className="font-semibold ">{droneConfig.drone_name}</CardTitle>
-            </div>
-            <CardDescription>Drone Configuration Details</CardDescription>
-          </CardHeader>
+  // โหลดสำเร็จ
+  const drone = droneConfig as DroneData
 
-          <div className="px-6">
-            {data && data.length > 0 ? (
-              <Table className="min-w-full">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[100px]">ID</TableHead>
-                    <TableHead>Drone Name</TableHead>
-                    <TableHead>Country</TableHead>
-                    <TableHead>Light Status</TableHead>
-                    {/* เพิ่ม TableHead อื่นๆ */}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.map((drone) => (
-                    <TableRow key={drone.drone_id}>
-                      <TableCell className="font-medium">
-                        {drone.drone_id}
-                      </TableCell>
-                      <TableCell>{drone.drone_name}</TableCell>
-                      <TableCell>{drone.country}</TableCell>
-                      <TableCell className="capitalize">
-                        {String(drone.light)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            ) : (
-              // กรณีไม่มีข้อมูล
-              <div className="text-center py-10 text-gray-500">
-                ไม่พบข้อมูลการตั้งค่าโดรน
-              </div>
-            )}
+  return (
+    <main className="flex min-h-screen justify-center p-8 bg-gray-100 dark:bg-gray-900">
+      <Card className="w-full max-w-2xl shadow-lg">
+        <CardHeader>
+          <div className="flex items-center space-x-4 text-2xl">
+            <div>Drone Name:</div>
+            <CardTitle className="font-semibold">
+              {drone.drone_name}
+            </CardTitle>
           </div>
-        </Card>
-      
+          <CardDescription>
+            Drone Configuration Details
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <Table className="min-w-full">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Field</TableHead>
+                <TableHead>Value</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <InfoRow label="Drone ID" value={drone.drone_id} />
+              <InfoRow label="Drone Name" value={drone.drone_name} />
+              <InfoRow label="Country" value={drone.country} />
+              <InfoRow label="Light" value={String(drone.light)} />
+              {drone.battery && <InfoRow label="Battery" value={drone.battery} />}
+              {drone.altitude && <InfoRow label="Altitude" value={drone.altitude} />}
+              {drone.speed && <InfoRow label="Speed" value={drone.speed} />}
+              {drone.status && <InfoRow label="Status" value={drone.status} />}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </main>
-  );
+  )
 }
 
 function InfoRow({ label, value }: { label: string; value: any }) {
   return (
-    <div className="flex justify-between items-center border-b pb-2">
-      <span className="text-sm font-medium text-gray-500">{label}</span>
-      <span className="text-lg font-semibold capitalize">
-        {value.toString()}
-      </span>
-    </div>
-  );
+    <TableRow>
+      <TableCell className="font-medium">{label}</TableCell>
+      <TableCell className="capitalize">{String(value)}</TableCell>
+    </TableRow>
+  )
 }
