@@ -11,11 +11,11 @@
 
 
 ### เทคโนโลยีที่ใช้
-- [Next.js]
-- [TypeScript]
-- [Tailwind CSS /Shadcn] (สำหรับ Styling)
-- [Axios / Fetch API] (สำหรับยิง API)
-- [React Query / SWR] (สำหรับจัดการ State และ Caching ฝั่ง Client)
+- Next.js
+- TypeScript
+- Tailwind CSS /Shadcn (สำหรับ Styling)
+- Axios / Fetch API (สำหรับยิง API)
+- React Query / SWR (สำหรับจัดการ State และ Caching ฝั่ง Client)
 
 ### วิธีการใช้งาน (Cloud)
 
